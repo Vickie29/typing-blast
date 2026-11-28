@@ -1,99 +1,66 @@
-# 打字爆破 · Typing Blast
+<div align="center">
+  <h1>打字爆破 · Typing Blast</h1>
+  <p>把下落的单词敲成烟花。背几个英语词，顺手炸掉几句职场黑话。</p>
+  <p>
+    <a href="https://vickie29.github.io/typing-blast/"><b>🎮 在线试玩</b></a> ·
+    <a href="https://vickie29.github.io/typing-blast/poster.html">🖨️ 二维码海报</a>
+  </p>
+  <p>436 个英语单词 · 键盘和触屏可玩 · 支持离线</p>
+  <a href="https://vickie29.github.io/typing-blast/">
+    <img src="docs/screenshot-explosion.png" alt="打字命中后，词条炸成彩色粒子" width="760">
+  </a>
+  <p><sub>爆破效果演示，截图来自早期版本</sub></p>
+</div>
 
-> 让人血压升高的词从天而降——敲对拼音/拼写，当场爆炸。
-> 一个送给上班族和大学生的纯前端打字解压小游戏：零依赖、零后端、断网可玩。
+## 选一套词开打
 
-![爆炸特效](docs/screenshot-explosion.png)
+| 模式 | 玩法 |
+| --- | --- |
+| 📚 **英语词汇爆破** | 看中文释义，敲英文拼写。词库包含常见四级词和进阶词。命中可朗读，结算可以复习本局漏掉的词。 |
+| ☕ **打工人模式** | 用拼音敲碎「复盘」「赋能」等职场黑话。遇到「下班」「放假」等彩蛋词，打爆可触发烟花和 1,000 分奖励。 |
+| ✍️ **自定义词库** | 把想练习的词加进编辑器，满 5 个就能开局。支持导入和导出 JSON。 |
 
-## 游戏简介
+**想放松**就开着默认的解压模式。词条缓慢下落，漏词不扣心态，想停时点暂停，再选「结束并结算」。
 
-- **打工人模式**：82→222 条职场黑话从天而降（对齐颗粒度、赋能、画大饼、996 的亲戚们……），敲拼音亲手敲碎它
-- **四六级模式**：屏上显示中文释义，敲英文单词爆破，打爆还会自动朗读单词（英文/中文可切换），顺手背单词
-- **自定义词库**：把老板语录、导师口头禅录进编辑器，生成专属词库（支持导入/导出分享）
-- **心态成长制**：开局只有 1 格心态，每敲碎一个词 +1（上限 20），越玩越稳；达到 5/10/15/20 格触发「心态回稳 / 渐佳 / 大成 / 圆满」里程碑
-- **连点爆破**：不想打字（或用手机玩）时，连点同一个词条 10 次也能点爆，计分与打字完全相同
-- **彩蛋词**：打爆「下班」「放假」「发工资」「下课」，全屏烟花 + 1000 分
-- **宣传海报**：自带二维码海报页（`poster.html`），扫码即玩、可直接打印贴工位
+**想挑战**就在首页关闭解压模式。从 5 格心态起步，打爆词条加 1 格，漏词扣 1 格，归零结束。连击可提高得分倍率，最高 ×3。两种玩法都会在每 5 连击时触发烟花。
 
-## 玩法与操作
+## 操作
 
-| 操作 | 说明 |
-|---|---|
-| `a–z` 直接敲键盘 | 自动锁定目标（同首字母取最低的词），敲完整词爆炸 |
-| 连点词条 10 次 | 不打字的备用玩法，手机触屏就玩这个 |
-| `Backspace` | 解锁当前目标（进度保留） |
-| `Esc` | 暂停 / 继续；切出窗口自动暂停 |
-| `Alt + M` | 声音总开关（音效 + 朗读一键全关） |
-| `Alt + T` | 切换单词朗读：英文 / 中文 / 关闭 |
+| 操作 | 效果 |
+| --- | --- |
+| `A–Z` | 直接敲字母，自动锁定匹配词条。首字母相同时，优先锁定最靠下的词。 |
+| 连点同一词条 **3 次** | 直接点爆，手机触屏也能玩。 |
+| `Backspace` | 清空当前词的输入进度并解除锁定。 |
+| `Esc` | 暂停或继续，也可以点游戏顶部的暂停按钮。 |
+| `Alt + M` | 切换静音。 |
+| `Alt + T` | 在英文朗读、中文朗读和关闭之间切换。 |
 
-其他规则：词落到底部心态 −1，心态归零游戏结束；无失误连击提升得分倍率（最高 ×3）；
-combo 达到 10 / 25 / 50 有「手速惊人 / 键盘冒烟 / 同事侧目」特效；菜单可调同屏词数（1~8）。
-
-## 截图
-
-| 开始菜单 | 打字进行中 |
-|---|---|
-| ![菜单](docs/screenshot-menu.png) | ![打字](docs/screenshot-typing.png) |
-
-| 爆炸特效 | 宣传海报（poster.html） |
-|---|---|
-| ![爆炸](docs/screenshot-explosion.png) | ![海报](docs/screenshot-poster.png) |
+首页可调同屏词数（1–8）。最高分和自定义词库保存在当前浏览器。
 
 ## 本地运行
 
-**方式一（最简单）**：下载本项目，双击 `index.html` 即可玩（推荐 Chrome / Edge）。
+下载仓库后，直接用浏览器打开 `index.html`。Windows 也可以双击 `Play.cmd`。
 
-**方式二（局域网分享，手机可玩）**：本机装了 [Node.js](https://nodejs.org) 的话：
+如果想在同一 Wi-Fi 下用手机访问，装有 Node.js 时可运行：
 
 ```bash
 node serve.js
 ```
 
-启动后会打印本机局域网地址，手机连同一 WiFi 浏览器直接打开即可；
-再开 `http://localhost:8123/poster.html` 可以拿到一张带二维码的宣传海报。
+用手机浏览器打开终端打印的局域网地址。也可以在电脑上打开 `http://localhost:8123/poster.html`，让手机扫海报上的二维码。
 
-## 在线游玩（GitHub Pages）
+## 开发与部署
 
-**https://vickie29.github.io/typing-blast/**
+游戏用 HTML、CSS、JavaScript 和 Canvas 2D 编写。Web Audio 合成音效，浏览器的语音合成功能负责朗读。项目无需安装依赖或构建。
 
-### 发布到 GitHub Pages（两分钟）
+| 文件 | 用途 |
+| --- | --- |
+| [index.html](index.html) | 游戏入口 |
+| [js/game.js](js/game.js) | 游戏循环、输入和计分 |
+| [js/words.js](js/words.js)、[js/cet-extra.js](js/cet-extra.js) | 词库、抽词和本地存储 |
+| [js/audio.js](js/audio.js)、[js/fx.js](js/fx.js) | 音效、朗读和爆破动画 |
+| [poster.html](poster.html) | 可打印的二维码海报 |
 
-1. 把本仓库推送到 GitHub（需为 Public 仓库）
-2. 仓库页面 → **Settings** → 左侧 **Pages**
-3. **Build and deployment** → Source 选 `Deploy from a branch`；Branch 选 `main` + `/ (root)` → **Save**
-4. 等待 1~2 分钟，刷新页面出现 "Your site is live at ..." 即部署完成，
-   在线地址为 `https://<你的用户名>.github.io/typing-blast/`
-5. 手机浏览器同样可玩（触屏连点爆破）；在线打开 `/poster.html` 可获得宣传海报，
-   海报二维码会自动指向当前站点地址，任何人扫码即玩
+当前站点由 GitHub Pages 发布。部署自己的副本时，在仓库 **Settings → Pages** 中选择 **Deploy from a branch**，将来源设为 `main` 分支的 `/ (root)`。
 
-## 技术栈
-
-- 纯 vanilla HTML / CSS / JavaScript + Canvas 2D + WebAudio，**零依赖、零构建、零后端**
-- 音效全部由 WebAudio 实时合成，单词朗读用浏览器内置 speechSynthesis，仓库内没有任何素材文件
-- 二维码由内置的 `js/qr.js` 生成（版本 1-4、RS 纠错、8 掩码评估，同样零依赖）
-- 最高分、设置、自定义词库均存 localStorage
-
-## 项目结构
-
-```
-typing-blast/
-├── index.html      # 游戏入口（菜单 / 游戏 / 结算 / 词库编辑器）
-├── poster.html     # 宣传海报（手机样机 + 使用手册 + 二维码）
-├── serve.js        # 可选：局域网分享服务器（node serve.js）
-├── css/style.css   # 全部样式
-├── js/
-│   ├── words.js    # 内置词库（222+184 条）+ 本地存储
-│   ├── audio.js    # WebAudio 音效合成 + 单词朗读
-│   ├── fx.js       # 粒子爆炸 / 屏幕震动 / 飘字
-│   ├── qr.js       # 零依赖二维码生成器
-│   └── game.js     # 主循环 / 实体 / 输入锁定 / 状态机
-└── docs/           # 截图 + 开发文档（五阶段规格与 AI 交接指令）
-```
-
-## 开发文档
-
-本项目按五阶段规格开发，每阶段附自包含验收标准与 AI 交接指令，见 [docs/dev/WORKPLAN.md](docs/dev/WORKPLAN.md)。
-
-## License
-
-[MIT](LICENSE) © 2026
+[开发文档](docs/dev/WORKPLAN.md) · [MIT 许可证](LICENSE)
