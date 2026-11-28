@@ -26,7 +26,7 @@
   const Game = TB.Game = {
     HP_MAX: 20,
     EASTER: ['下班', '放假', '发工资', '下课'],
-    CLICK_BLAST: 10, /* 连点爆破：同一词条累计点击次数 */
+    CLICK_BLAST: 3, /* 连点爆破：同一词条累计点击次数 */
     FLAVOR: [
       '这班就上到这儿了。',
       '词是会消失的，班是不会的。',
@@ -59,7 +59,7 @@
       'io-box', 'btn-export', 'btn-import', 'io-msg', 'btn-play-custom', 'btn-editor-back',
       'r-score', 'r-time', 'r-killed', 'r-combo', 'r-best', 'r-flavor', 'new-record',
       'btn-retry', 'btn-menu', 'best-worker', 'best-cet', 'best-custom',
-      'btn-words-minus', 'btn-words-plus', 'words-val'];
+      'btn-words-minus', 'btn-words-plus', 'words-val', 'btn-pause', 'relax', 'review', 'review-list', 'cet-count'];
     ids.forEach(id => { D[id] = document.getElementById(id); });
     D.best = { worker: D['best-worker'], cet: D['best-cet'], custom: D['best-custom'] };
     D.readingBtns = Array.prototype.slice.call(document.querySelectorAll('#reading-seg button'));
@@ -78,6 +78,7 @@
   function init() {
     cacheDom();
     buildHpBar();
+    D['cet-count'].textContent = TB.Words.getPack('cet').length + ' 词 · 看释义，敲英文';
     canvas = document.getElementById('game-canvas');
     wrap = document.getElementById('canvas-wrap');
     ctx = canvas.getContext('2d');
@@ -107,6 +108,7 @@
 
     const k = (e.key || '').toLowerCase();
     const inGame = Game.state === 'PLAYING';
+    if (e.ctrlKey || e.metaKey || e.isComposing || e.repeat) return;
 
     /* 静音 / 朗读切换：游戏内需 Alt 前缀（M/T 本身是字母，会和输入冲突） */
     if (k === 'm' && (e.altKey || !inGame)) { e.preventDefault(); toggleMute(); return; }
@@ -114,7 +116,7 @@
 
     if (Game.state === 'PLAYING') {
       if (e.key === 'Escape') { e.preventDefault(); Game.pause(); return; }
-      if (e.key === 'Backspace') { e.preventDefault(); Game.locked = null; return; }
+      if (e.key === 'Backspace') { e.preventDefault(); if (Game.locked) Game.locked.progress = 0; Game.locked = null; return; }
       if (/^[a-z]$/.test(k)) { e.preventDefault(); Game.handleLetter(k); return; }
     } else if (Game.state === 'PAUSED') {
       if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); Game.resume(); }
@@ -131,7 +133,10 @@
     this.mode = mode;
     this.words = [];
     this.score = 0; this.combo = 0; this.maxCombo = 0; this.killed = 0;
-    this.hp = 1; /* 成长制：从 1 格心态起步，越打越稳 */
+    this.relax = D.relax.checked;
+    D['btn-quit'].textContent = this.relax ? '结束并结算' : '回到菜单';
+    this.missed = new Map();
+    this.hp = this.relax ? this.HP_MAX : 5;
     this.elapsed = 0; this.spawnTimer = 0.5; this.locked = null;
     this.hurtFlash = 0; this.whiteFlash = 0; this.fireworkQueue = [];
     for (const key of Object.keys(hudCache)) delete hudCache[key];
@@ -151,6 +156,7 @@
     this.state = 'PAUSED';
     this.locked = null;
     D['pause-overlay'].classList.remove('hidden');
+    D['btn-resume'].focus();
     cancelAnimationFrame(this.rafId);
   };
 
@@ -174,12 +180,19 @@
     this.state = 'OVER';
     cancelAnimationFrame(this.rafId);
     TB.Audio.play('over');
-    const isRecord = TB.Storage.setBest(this.mode, this.score);
+    const recordKey = this.relax ? this.mode + '-relax' : this.mode;
+    const isRecord = TB.Storage.setBest(recordKey, this.score);
+    D.review.classList.toggle('hidden', this.missed.size === 0);
+    D['review-list'].replaceChildren(...Array.from(this.missed.values(), word => {
+      const item = document.createElement('li');
+      item.textContent = word.sub + ' · ' + word.main;
+      return item;
+    }));
     D['r-score'].textContent = this.score;
     D['r-time'].textContent = Math.floor(this.elapsed) + ' 秒';
     D['r-killed'].textContent = this.killed;
     D['r-combo'].textContent = this.maxCombo;
-    D['r-best'].textContent = '本模式最高分 ' + TB.Storage.getBest(this.mode);
+    D['r-best'].textContent = '本模式最高分 ' + TB.Storage.getBest(recordKey);
     D['r-flavor'].textContent = this.FLAVOR[Math.floor(Math.random() * this.FLAVOR.length)];
     D['new-record'].classList.toggle('hidden', !(isRecord && this.score > 0));
     Screens.show('result');
@@ -188,15 +201,15 @@
   /* ==================== 实体与主循环 ==================== */
   Game.spawnWord = function () {
     if (this.W < 60) return;
-    const entry = TB.Words.pick(this.mode);
+    const entry = TB.Words.pick(this.mode, 8, this.words.map(word => word.typing));
     if (!entry) return;
-    const base = Math.min(90, 26 + this.elapsed * 0.55);
+    const base = this.relax ? 24 : Math.min(90, 30 + this.elapsed * 0.55);
     const speed = base * (0.9 + Math.random() * 0.2);
     ctx.font = FONT_MAIN;
     const mw = ctx.measureText(entry.main).width;
     ctx.font = FONT_SUB;
     const sw = ctx.measureText(entry.sub).width;
-    const bw = Math.max(90, Math.max(mw, sw) + 32);
+    const bw = Math.min(this.W - 16, Math.max(90, Math.max(mw, sw) + 32));
     const bh = 58;
     /* 生成位置：随机取 5 次，挑与现有词水平距离最远的 */
     const margin = bw / 2 + 16;
@@ -264,6 +277,7 @@
     for (let i = this.words.length - 1; i >= 0; i--) {
       const w = this.words[i];
       if (w.y + w.bh >= this.H - 2) this.missWord(w);
+      if (this.state !== 'PLAYING') return;
     }
 
     TB.FX.update(dt);
@@ -337,9 +351,13 @@
     const tier = this.combo >= 50 ? 3 : this.combo >= 25 ? 2 : this.combo >= 10 ? 1 : 0;
     TB.FX.explodeAt(w.x, w.y + w.bh / 2, w.sub, tier);
     TB.FX.floatText(w.x, w.y, '+' + gained, { color: '#343a40' });
-    TB.FX.shake(4 + tier * 3);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) TB.FX.shake(4 + tier * 3);
     TB.Audio.play('explode', { tier: tier });
 
+    if (this.combo > 0 && this.combo % 5 === 0) {
+      TB.FX.firework(w.x, Math.max(40, w.y));
+      TB.FX.floatText(this.W / 2, 54, this.combo + ' 连击！', { color: '#7048ba', size: 26 });
+    }
     if (this.combo === 10) this.milestone('手速惊人');
     else if (this.combo === 25) this.milestone('键盘冒烟');
     else if (this.combo === 50) this.milestone('同事侧目');
@@ -374,6 +392,8 @@
   Game.missWord = function (w) {
     this.removeWord(w);
     if (this.locked === w) this.locked = null;
+    if (this.mode === 'cet') this.missed.set(w.typing, w);
+    if (this.relax) return;
     this.hp--;
     this.combo = 0;
     this.hurtFlash = 0.35;
@@ -450,7 +470,7 @@
     ctx.font = FONT_MAIN;
     ctx.fillStyle = '#343a40';
     ctx.textAlign = 'center';
-    ctx.fillText(w.main, x, y + 20);
+    ctx.fillText(w.main, x, y + 20, w.bw - 22);
 
     /* 副文本逐字符：已敲对高亮、刚敲中的弹一下 */
     ctx.font = FONT_SUB;
@@ -485,7 +505,7 @@
     }
     ctx.textAlign = 'center';
 
-    /* 连点进度角标：N/10 */
+    /* 连点进度角标 */
     if (w.clicks > 0) {
       ctx.font = 'bold 11px Consolas, monospace';
       ctx.fillStyle = '#e8590c';
@@ -545,7 +565,7 @@
   /* ==================== 菜单 / 声音 / 朗读 UI ==================== */
   function refreshMenu() {
     ['worker', 'cet', 'custom'].forEach(m => {
-      const best = TB.Storage.getBest(m);
+      const best = TB.Storage.getBest(D.relax.checked ? m + '-relax' : m);
       D.best[m].textContent = best > 0 ? '最高分 ' + best : '暂无纪录';
     });
     D['words-val'].textContent = TB.Storage.getMaxWords();
@@ -682,8 +702,10 @@
       TB.Audio.setReading(b.dataset.val);
       refreshReadingSeg();
     }));
+    D.relax.addEventListener('change', refreshMenu);
+    D['btn-pause'].addEventListener('click', () => Game.pause());
     D['btn-resume'].addEventListener('click', () => Game.resume());
-    D['btn-quit'].addEventListener('click', () => Screens.show('menu'));
+    D['btn-quit'].addEventListener('click', () => Game.relax ? Game.gameOver() : Screens.show('menu'));
     D['btn-retry'].addEventListener('click', () => Game.start(Game.mode));
     D['btn-menu'].addEventListener('click', () => Screens.show('menu'));
     D['btn-add-word'].addEventListener('click', addWord);

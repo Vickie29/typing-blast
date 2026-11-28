@@ -437,6 +437,11 @@
 
   /* 各模式最近抽过的词（避免短期重复） */
   const recentPicks = {};
+  const cetPack = [...new Map([
+    ...CET6_PACK, ...(TB.CET_EXTRA || [])
+  ].map(entry => [entry.word.toLowerCase(), entry])).values()].map(entry => ({
+    main: entry.meaning, sub: entry.word, typing: toTyping(entry.word)
+  }));
 
   TB.Words = {
     WORKER_PACK: WORKER_PACK,
@@ -450,9 +455,7 @@
         });
       }
       if (mode === 'cet') {
-        return CET6_PACK.map(function (x) {
-          return { main: x.meaning, sub: x.word, typing: toTyping(x.word) };
-        });
+        return cetPack;
       }
       if (mode === 'custom') {
         return TB.Storage.getCustom().map(function (x) {
@@ -464,15 +467,15 @@
     },
 
     /* 随机抽词，避开最近 excludeRecent 条（默认 8） */
-    pick(mode, excludeRecent) {
+    pick(mode, excludeRecent, active = []) {
       const n = (excludeRecent === undefined) ? 8 : excludeRecent;
-      const pack = TB.Words.getPack(mode);
+      const pack = TB.Words.getPack(mode).filter(w => !active.includes(w.typing));
       if (!pack.length) return null;
       const seen = recentPicks[mode] || (recentPicks[mode] = []);
-      let pool = pack.filter(function (w) { return seen.indexOf(w) === -1; });
+      let pool = pack.filter(function (w) { return !seen.includes(w.typing); });
       if (!pool.length) pool = pack;
       const w = pool[Math.floor(Math.random() * pool.length)];
-      seen.push(w);
+      seen.push(w.typing);
       while (seen.length > n) seen.shift();
       return w;
     },

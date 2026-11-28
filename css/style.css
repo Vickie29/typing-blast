@@ -401,3 +401,42 @@ body {
   border-radius: 10px;
   padding: 6px 14px;
 }
+
+/* 词汇街机主题 */
+:root {
+  --ink: #202244;
+  --ink-soft: #555b76;
+  --line: #dce0f1;
+  --primary: #6046bb;
+  --card: #fff;
+}
+body {
+  background: radial-gradient(ellipse at 15% 10%, #f1e6ff, transparent 52%),
+    radial-gradient(ellipse at 93% 90%, #d4fbf3, transparent 55%), #eef1fc;
+}
+#screen-menu, #screen-result { overflow-y: auto; align-items: safe center; }
+.menu-inner { max-width: 590px; gap: 16px; padding: 26px 20px; }
+.title { font-size: clamp(42px, 9vw, 76px); letter-spacing: .06em; color: #24204b; }
+.title::after { content: none; }
+.mode-btn { min-height: 64px; border-radius: 16px; flex-wrap: wrap; gap: 5px 12px; }
+.mode-btn.cet { background: #382968; color: #fff; border-color: #382968; }
+.mode-btn.cet .mode-desc, .mode-btn.cet .best { color: #eee5ff; }
+.mode-btn.cet .mode-name { min-width: 112px; }
+.settings, .result-card { border-radius: 18px; box-shadow: 0 12px 40px #34245c13; }
+#relax { width: 21px; height: 21px; accent-color: var(--primary); cursor: pointer; }
+#hud { flex-wrap: wrap; gap: 8px 14px; }
+#canvas-wrap {
+  background: radial-gradient(circle at 1px 1px, #6251a928 1px, transparent 1.5px) 0 0 / 24px 24px,
+    linear-gradient(160deg, #f4edff, #e7f8fa);
+}
+.review { margin: 16px 0; text-align: left; }
+.review ul { max-height: 105px; overflow: auto; padding-left: 22px; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #6749c4; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .mode-btn .mode-desc { flex-basis: 100%; order: 3; }
+  .mode-btn .best { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
