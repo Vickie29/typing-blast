@@ -7,9 +7,9 @@
   </p>
   <p>436 个英语单词 · 键盘和触屏可玩 · 支持离线</p>
   <a href="https://vickie29.github.io/typing-blast/">
-    <img src="docs/screenshot-explosion.png" alt="打字命中后，词条炸成彩色粒子" width="760">
+    <img src="docs/screenshot-explosion.png" alt="英语词汇模式中，连续命中后单词炸成彩色粒子" width="760">
   </a>
-  <p><sub>爆破效果演示，截图来自早期版本</sub></p>
+  <p><sub>实机画面 · 五连击触发烟花，点击图片直接开玩</sub></p>
 </div>
 
 ## 选一套词开打
@@ -23,6 +23,10 @@
 **想放松**就开着默认的解压模式。词条缓慢下落，漏词不扣心态，想停时点暂停，再选「结束并结算」。
 
 **想挑战**就在首页关闭解压模式。从 5 格心态起步，打爆词条加 1 格，漏词扣 1 格，归零结束。连击可提高得分倍率，最高 ×3。两种玩法都会在每 5 连击时触发烟花。
+
+| 选模式 | 打字爆破 |
+| :---: | :---: |
+| ![游戏首页，展示三种词库和解压设置](docs/screenshot-menu.png) | ![英语词汇模式，已输入的字母高亮显示](docs/screenshot-typing.png) |
 
 ## 操作
 
